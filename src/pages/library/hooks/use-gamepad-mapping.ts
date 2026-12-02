@@ -1,6 +1,9 @@
 import { useMemo } from 'react'
-import { useGamepads } from './use-gamepads.ts'
+import type { ResolvedPreference } from '#@/constants/preference.ts'
+import { usePrimaryGamepad } from './use-player-gamepads.ts'
 import { usePreference } from './use-preference.ts'
+
+export type GamepadMapping = ResolvedPreference['input']['gamepadMappings'][string]
 
 const defaultGamepadMapping = {
   $fast_forward: 'Select + R2',
@@ -26,7 +29,7 @@ const defaultGamepadMapping = {
 
 export function useGamepadMapping() {
   const { preference } = usePreference()
-  const { gamepad } = useGamepads()
+  const gamepad = usePrimaryGamepad()
   const userGamepadMapping = gamepad?.id ? preference.input.gamepadMappings[gamepad.id] : null
   const gamepadMapping = useMemo(() => {
     const mapping = userGamepadMapping || defaultGamepadMapping
@@ -51,5 +54,3 @@ export function useGamepadMapping() {
   }, [userGamepadMapping])
   return gamepadMapping
 }
-
-export type GamepadMapping = ReturnType<typeof useGamepadMapping>

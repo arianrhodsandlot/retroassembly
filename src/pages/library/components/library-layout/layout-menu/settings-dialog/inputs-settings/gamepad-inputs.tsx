@@ -4,10 +4,12 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ResolvedPreference } from '#@/constants/preference.ts'
 import { useGamepads } from '#@/pages/library/hooks/use-gamepads.ts'
+import { usePrimaryGamepad } from '#@/pages/library/hooks/use-player-gamepads.ts'
 import { SettingsTitle } from '../settings-title.tsx'
 import { UpdateButton } from '../update-button.tsx'
 import { GamepadInput } from './gamepad-input.tsx'
 import { GamepadTitle } from './gamepad-title.tsx'
+import { PlayerGamepads } from './player-gamepads.tsx'
 
 interface ButtonGroup {
   buttons: {
@@ -24,7 +26,8 @@ interface ButtonGroup {
 
 export function GamepadInputs() {
   const { t } = useTranslation()
-  const { connected, gamepad } = useGamepads()
+  const { connected } = useGamepads()
+  const gamepad = usePrimaryGamepad()
 
   const buttonGroups: ButtonGroup[] = [
     {
@@ -160,7 +163,11 @@ export function GamepadInputs() {
         </Callout.Text>
       </Callout.Root>
 
-      <Card className='mt-2'>
+      <div className='mt-2'>
+        <PlayerGamepads />
+      </div>
+
+      <Card className='mt-4'>
         {gamepad?.id ? (
           <SettingsTitle>
             <span className='icon-[mdi--google-gamepad]' />

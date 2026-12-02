@@ -1,7 +1,7 @@
 import { pull } from 'es-toolkit'
 import { GamepadListener } from 'gamepad.js'
 
-interface GamepadButtonEvent {
+export interface GamepadButtonEvent {
   button: number
   gamepad: Gamepad
   index: number
@@ -9,25 +9,31 @@ interface GamepadButtonEvent {
   value: number
 }
 
+interface GamepadCallbackOptions {
+  gamepadIndex?: number
+}
+
+interface GamepadCallbackRegistration {
+  callback: (event: GamepadButtonEvent) => void
+  gamepadIndex?: number
+}
+
 type Timer = ReturnType<typeof setTimeout>
 
 export const Gamepad = {
-  callbacksMap: {} as Record<string, ((event: GamepadButtonEvent) => void)[]>,
+  callbacksMap: {} as Record<string, GamepadCallbackRegistration[]>,
   initialized: false,
-  timers: {} as Record<number, Timer>,
+  timers: {} as Record<string, Timer>,
 
   handleButton(event: { detail: GamepadButtonEvent }) {
-    const { button, index, pressed } = event.detail
-    if (index) {
-      return
-    }
+    const { button, pressed } = event.detail
 
     if (pressed) {
       Gamepad.trigger('press', event.detail)
       Gamepad.trigger('down', event.detail)
       Gamepad.startRepeat(button, event.detail)
     } else {
-      Gamepad.stopRepeat(button)
+      Gamepad.stopRepeat(event.detail.gamepad.index, button)
       Gamepad.trigger('up', event.detail)
     }
   },
@@ -35,7 +41,10 @@ export const Gamepad = {
   trigger(eventName: string, detail: GamepadButtonEvent) {
     const callbacks = Gamepad.callbacksMap[eventName]
     if (callbacks) {
-      for (const callback of callbacks) {
+      for (const { callback, gamepadIndex } of callbacks) {
+        if (gamepadIndex !== undefined && gamepadIndex !== detail.gamepad.index) {
+          continue
+        }
         callback(detail)
       }
     }
@@ -54,53 +63,58 @@ export const Gamepad = {
     listener.on('gamepad:button', Gamepad.handleButton.bind(Gamepad))
   },
 
-  onButtonDown(callback: (event: GamepadButtonEvent) => void) {
+  onButtonDown(callback: (event: GamepadButtonEvent) => void, options: GamepadCallbackOptions = {}) {
     const eventName = 'down'
     Gamepad.callbacksMap[eventName] ??= []
-    Gamepad.callbacksMap[eventName].push(callback)
+    const registration = { callback, gamepadIndex: options.gamepadIndex }
+    Gamepad.callbacksMap[eventName].push(registration)
     const callbacks = Gamepad.callbacksMap[eventName]
     this.initialize()
     return () => {
-      pull(callbacks, [callback])
+      pull(callbacks, [registration])
     }
   },
 
-  onButtonUp(callback: (event: GamepadButtonEvent) => void) {
+  onButtonUp(callback: (event: GamepadButtonEvent) => void, options: GamepadCallbackOptions = {}) {
     const eventName = 'up'
     Gamepad.callbacksMap[eventName] ??= []
-    Gamepad.callbacksMap[eventName].push(callback)
+    const registration = { callback, gamepadIndex: options.gamepadIndex }
+    Gamepad.callbacksMap[eventName].push(registration)
     const callbacks = Gamepad.callbacksMap[eventName]
     this.initialize()
     return () => {
-      pull(callbacks, [callback])
+      pull(callbacks, [registration])
     }
   },
 
-  onPress(callback: (event: GamepadButtonEvent) => void) {
+  onPress(callback: (event: GamepadButtonEvent) => void, options: GamepadCallbackOptions = {}) {
     const eventName = 'press'
     Gamepad.callbacksMap[eventName] ??= []
-    Gamepad.callbacksMap[eventName].push(callback)
+    const registration = { callback, gamepadIndex: options.gamepadIndex }
+    Gamepad.callbacksMap[eventName].push(registration)
     const callbacks = Gamepad.callbacksMap[eventName]
     this.initialize()
     return () => {
-      pull(callbacks, [callback])
+      pull(callbacks, [registration])
     }
   },
 
   startRepeat(button: number, detail: GamepadButtonEvent) {
-    Gamepad.stopRepeat(button)
-    Gamepad.timers[button] = setTimeout(() => {
-      Gamepad.timers[button] = setInterval(() => {
+    const key = `${detail.gamepad.index}:${button}`
+    Gamepad.stopRepeat(detail.gamepad.index, button)
+    Gamepad.timers[key] = setTimeout(() => {
+      Gamepad.timers[key] = setInterval(() => {
         Gamepad.trigger('down', detail)
       }, 100)
     }, 500)
   },
 
-  stopRepeat(button: number) {
-    if (Gamepad.timers[button]) {
-      clearTimeout(Gamepad.timers[button])
-      clearInterval(Gamepad.timers[button])
-      delete Gamepad.timers[button]
+  stopRepeat(gamepadIndex: number, button: number) {
+    const key = `${gamepadIndex}:${button}`
+    if (Gamepad.timers[key]) {
+      clearTimeout(Gamepad.timers[key])
+      clearInterval(Gamepad.timers[key])
+      delete Gamepad.timers[key]
     }
   },
 }

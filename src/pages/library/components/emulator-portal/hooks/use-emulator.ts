@@ -21,7 +21,7 @@ import type { loader } from '#@/pages/routes/library-platform-rom.tsx'
 import { getCDNUrl } from '#@/utils/isomorphic/cdn.ts'
 import { getGlobalCSSVars } from '#@/utils/isomorphic/misc.ts'
 import { usePreference } from '../../../hooks/use-preference.ts'
-import { useEmulatorGamepadMapping } from '../emulator-session-provider.tsx'
+import { useEmulatorGamepadMapping, useEmulatorJoypadIndexConfig } from '../emulator-session-provider.tsx'
 
 type NostalgistOption = Parameters<typeof Nostalgist.prepare>[0]
 type RetroarchConfig = Partial<NostalgistOption['retroarchConfig']>
@@ -47,6 +47,7 @@ export function useEmulator() {
   const { state } = useLoaderData<typeof loader>()
   const { preference } = usePreference()
   const emulatorGamepadMapping = useEmulatorGamepadMapping()
+  const joypadIndexConfig = useEmulatorJoypadIndexConfig()
   const [launched, setLaunched] = useEmulatorLaunched()
   const isDemo = useIsDemo()
   const { reload } = useRouter()
@@ -75,6 +76,7 @@ export function useEmulator() {
       core,
       retroarchConfig: {
         ...defaultRetroarchConfig,
+        ...joypadIndexConfig,
         ...preference.input.keyboardMapping,
         ...emulatorGamepadMapping,
         // this might be a bug of retroarch's emscripten build, y plus and y minus are swapped
@@ -90,7 +92,7 @@ export function useEmulator() {
       shader,
       state: state?.fileId ? getFileUrl(state.fileId) : undefined,
     }),
-    [romObject, bios, core, preference, emulatorGamepadMapping, shader, state?.fileId, rom.platform],
+    [romObject, bios, core, preference, emulatorGamepadMapping, joypadIndexConfig, shader, state?.fileId, rom.platform],
   )
 
   const {

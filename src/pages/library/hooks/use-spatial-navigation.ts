@@ -110,14 +110,14 @@ export function useSpatialNavigation() {
   })
 
   useEffect(() => {
-    const offButtonDown = Gamepad.onButtonDown(handleButtonDown)
-    const offButtonPress = Gamepad.onPress(handleButtonPress)
+    const offButtonDown = Gamepad.onButtonDown(handleButtonDown, { gamepadIndex: inputMapping.gamepadIndex })
+    const offButtonPress = Gamepad.onPress(handleButtonPress, { gamepadIndex: inputMapping.gamepadIndex })
 
     return () => {
       offButtonDown()
       offButtonPress()
     }
-  }, [])
+  }, [inputMapping.gamepadIndex])
 
   // focus when an element got hovered
   useEffect(() => {

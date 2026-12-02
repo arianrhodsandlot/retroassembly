@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent } from 'react'
 import { useGamepadMapping } from '#@/pages/library/hooks/use-gamepad-mapping.ts'
 import { useKeyboardMapping } from '#@/pages/library/hooks/use-keyboard-mapping.ts'
+import { usePrimaryGamepad } from '#@/pages/library/hooks/use-player-gamepads.ts'
 import { getKeyNameFromCode } from '#@/pages/library/utils/keyboard.ts'
 import { Gamepad } from '#@/utils/client/gamepad.ts'
 import { useGameOverlay } from '../hooks/use-game-overlay.ts'
@@ -11,6 +12,7 @@ import { GameOverlayVirtualGamepad } from './game-overlay-virtual-gamepad.tsx'
 export function GameOverlay() {
   const keyboardMapping = useKeyboardMapping()
   const gamepadMapping = useGamepadMapping()
+  const gamepadIndex = usePrimaryGamepad()?.index
   const { toggle } = useGameOverlay()
 
   const handleKeydown = useEffectEvent(async (event: KeyboardEvent) => {
@@ -46,7 +48,7 @@ export function GameOverlay() {
     }
   })
 
-  useEffect(() => Gamepad.onPress(handleGamepadPress), [])
+  useEffect(() => Gamepad.onPress(handleGamepadPress, { gamepadIndex }), [gamepadIndex])
 
   return (
     <div className='pointer-events-none fixed inset-0 z-10 overflow-hidden text-white *:pointer-events-auto *:absolute *:inset-0'>

@@ -48,7 +48,7 @@ function getSnapshot() {
 
 export function useGamepads() {
   const gamepads = useSyncExternalStore(subscribe, getSnapshot, () => null)
-  const gamepad = gamepads?.[0]
+  const gamepad = gamepads?.find((gamepad) => gamepad?.connected)
   const connected = Boolean(gamepad)
   return { connected, gamepad, gamepads }
 }

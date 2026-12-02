@@ -3,7 +3,7 @@ import { clsx } from 'clsx'
 import { type ReactNode, useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGamepadMapping } from '#@/pages/library/hooks/use-gamepad-mapping.ts'
-import { useGamepads } from '#@/pages/library/hooks/use-gamepads.ts'
+import { usePrimaryGamepad } from '#@/pages/library/hooks/use-player-gamepads.ts'
 import { usePreference } from '#@/pages/library/hooks/use-preference.ts'
 import { Gamepad } from '#@/utils/client/gamepad.ts'
 
@@ -20,7 +20,7 @@ interface GamepadInputProps {
 
 export function GamepadInput({ button }: Readonly<GamepadInputProps>) {
   const { t } = useTranslation()
-  const { gamepad } = useGamepads()
+  const gamepad = usePrimaryGamepad()
   if (!gamepad?.id) {
     throw new Error('this should not happen')
   }
@@ -80,7 +80,7 @@ export function GamepadInput({ button }: Readonly<GamepadInputProps>) {
     await update({ input: { gamepadMappings: { [event.gamepad.id]: newMapping } } })
   })
 
-  useEffect(() => Gamepad.onPress(handleGamepadPress), [])
+  useEffect(() => Gamepad.onPress(handleGamepadPress, { gamepadIndex: gamepad.index }), [gamepad.index])
 
   return (
     <label className='flex items-center gap-2'>

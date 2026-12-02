@@ -1,11 +1,13 @@
 import { useMemo } from 'react'
 import { useGamepadMapping } from './use-gamepad-mapping.ts'
 import { useKeyboardMapping } from './use-keyboard-mapping.ts'
+import { usePrimaryGamepad } from './use-player-gamepads.ts'
 import { usePreference } from './use-preference.ts'
 
 export function useInputMapping() {
   const { preference } = usePreference()
   const gamepadMapping = useGamepadMapping()
+  const gamepadIndex = usePrimaryGamepad()?.index
   const keyboardMapping = useKeyboardMapping()
   const { confirmButtonStyle } = preference.input
 
@@ -36,9 +38,10 @@ export function useInputMapping() {
       confirmButton,
       confirmKey,
       gamepad: gamepadMapping,
+      gamepadIndex,
       keyboard: keyboardMapping,
     }),
-    [gamepadMapping, keyboardMapping, cancelButton, cancelKey, confirmButton, confirmKey],
+    [gamepadMapping, keyboardMapping, cancelButton, cancelKey, confirmButton, confirmKey, gamepadIndex],
   )
   return mapping
 }

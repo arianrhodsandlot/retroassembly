@@ -92,7 +92,10 @@ export function SearchBar() {
     return () => abortController.abort()
   }, [])
 
-  useEffect(() => Gamepad.onPress(handlePress), [])
+  useEffect(
+    () => Gamepad.onPress(handlePress, { gamepadIndex: inputMapping.gamepadIndex }),
+    [inputMapping.gamepadIndex],
+  )
 
   return (
     <div

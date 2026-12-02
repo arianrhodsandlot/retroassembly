@@ -2,6 +2,8 @@ import { encodeRFC3986URIComponent } from './misc.ts'
 
 const repositoryVersions = {
   'arianrhodsandlot/retroassembly-assets': 'feab5bc8061c36cf9ad01c35b36ab721c3929ca3', // https://github.com/arianrhodsandlot/retroassembly-assets/commits
+  'libretro/docs': '35b22b41444b7d547d7f239669332c634acb455b', // https://github.com/libretro/docs/commits
+  'libretro/retroarch-assets': '2d24ef2972a709f870cc3f73853158fa2376f37d', // https://github.com/libretro/retroarch-assets/commits
   'libretro-thumbnails/Atari_-_2600': '13f3b4c2393c79f8f03850609067fe9db5da40a1', // https://github.com/libretro-thumbnails/Atari_-_2600/commits
   'libretro-thumbnails/Atari_-_5200': '30b60c8a3bf2eff5c977ca09e909b9ef06a8c5c0', // https://github.com/libretro-thumbnails/Atari_-_5200/commits
   'libretro-thumbnails/Atari_-_7800': 'c8190373b1d1c1fb7a82c351fbca880fab9d1993', // https://github.com/libretro-thumbnails/Atari_-_7800/commits
@@ -30,8 +32,6 @@ const repositoryVersions = {
   'libretro-thumbnails/Sega_-_SG-1000': '3a0e96504581c36cbb8a0d6860099565142ef7fd', // https://github.com/libretro-thumbnails/Sega_-_SG-1000/commits
   'libretro-thumbnails/SNK_-_Neo_Geo_Pocket': '3932af2130b55ae1d666632c79fc99515ed5438c', // https://github.com/libretro-thumbnails/SNK_-_Neo_Geo_Pocket/commits
   'libretro-thumbnails/SNK_-_Neo_Geo_Pocket_Color': '2b397b7b0a7e0056cfe787599578ddf8724f1859', // https://github.com/libretro-thumbnails/SNK_-_Neo_Geo_Pocket_Color/commits
-  'libretro/docs': '35b22b41444b7d547d7f239669332c634acb455b', // https://github.com/libretro/docs/commits
-  'libretro/retroarch-assets': '2d24ef2972a709f870cc3f73853158fa2376f37d', // https://github.com/libretro/retroarch-assets/commits
   'Mattersons/es-theme-neutral': 'c9b38e7265d680d3da68e96df1bc2ed1cfefb79f', // https://github.com/Mattersons/es-theme-neutral/commits
   'retrobrews/gba-games': 'add86969f1a7a3b9534822a9a015d05ed20a0dcf', // https://github.com/retrobrews/gba-games/commits
   'retrobrews/gbc-games': 'a23861c19f1b4d1eeea129879f3a30b709f1f48f', // https://github.com/retrobrews/gbc-games/commits

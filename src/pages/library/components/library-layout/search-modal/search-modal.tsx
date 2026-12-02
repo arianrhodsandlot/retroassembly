@@ -26,7 +26,7 @@ export function SearchModal() {
   const [showSearchModal, setShowSearchModal] = useShowSearchModal()
   const [, setSpatialNavigationPaused] = useSpatialNavigationPaused()
   const [, setSelectedResult] = useSelectedResult()
-  const { gamepad, cancelButton } = useInputMapping()
+  const { gamepad, cancelButton, gamepadIndex } = useInputMapping()
   const isApple = useIsApple()
   const [launched] = useEmulatorLaunched()
 
@@ -72,13 +72,13 @@ export function SearchModal() {
 
     document.body.addEventListener('keydown', handleKeydown, { signal: abortController.signal })
 
-    const offPress = Gamepad.onPress(handleGamepadPress)
+    const offPress = Gamepad.onPress(handleGamepadPress, { gamepadIndex })
 
     return () => {
       abortController.abort()
       offPress()
     }
-  }, [])
+  }, [gamepadIndex])
 
   return (
     <RadixThemePortal>

@@ -90,8 +90,8 @@ export function FavoriteButton({ rom, variant }: Readonly<FavoriteButtonProps>) 
           >
             <span
               className={clsx('text-lg text-(--accent-9)', {
-                'icon-[mdi--heart-outline]': !optimisticIsFavorite,
                 'icon-[mdi--heart]': optimisticIsFavorite,
+                'icon-[mdi--heart-outline]': !optimisticIsFavorite,
               })}
             />
           </button>

@@ -1,5 +1,6 @@
 import { atom, useAtom } from 'jotai'
 import type { CSSProperties } from 'react'
+import type { GamepadAssignments } from './utils/gamepad.ts'
 
 const focusIndicatorStyleAtom = atom<CSSProperties>({})
 export function useFocusIndicatorStyle() {
@@ -55,3 +56,5 @@ const isFullscreenAtom = atom(false)
 export function useIsFullscreen() {
   return useAtom(isFullscreenAtom)
 }
+
+export const playerGamepadAssignmentsAtom = atom<GamepadAssignments>({})

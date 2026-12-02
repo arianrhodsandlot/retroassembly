@@ -21,8 +21,8 @@ export function FavoriteButton({ isViewingFavorites, getToggleLink }: FavoriteBu
             ) : (
               <span
                 className={clsx({
-                  'icon-[mdi--heart-outline]': !isViewingFavorites,
                   'icon-[mdi--heart]': isViewingFavorites,
+                  'icon-[mdi--heart-outline]': !isViewingFavorites,
                 })}
               />
             )}

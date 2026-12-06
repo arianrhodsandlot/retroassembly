@@ -201,7 +201,6 @@
   "game.rom_other": "ROMs",
   "game.selectedItems": "Vybráno her: <1>{{count}}</1>",
   "game.selectRoms": "Vyberte ROMy",
-  "gamepad.connectAGamepad": "Připojte gamepad pro jeho přiřazení hráči",
   "gamepad.player": "Hráč {{number}}",
   "gamepad.pressAnyKey": "Stiskněte libovolnou klávesu na svém gamepadu",
   "gamepad.resetAssignments": "Obnovit přiřazení",

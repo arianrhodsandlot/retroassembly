@@ -10,11 +10,13 @@ export interface GamepadButtonEvent {
 }
 
 interface GamepadCallbackOptions {
+  gamepadId?: string
   gamepadIndex?: number
 }
 
 interface GamepadCallbackRegistration {
   callback: (event: GamepadButtonEvent) => void
+  gamepadId?: string
   gamepadIndex?: number
 }
 
@@ -41,8 +43,11 @@ export const Gamepad = {
   trigger(eventName: string, detail: GamepadButtonEvent) {
     const callbacks = Gamepad.callbacksMap[eventName]
     if (callbacks) {
-      for (const { callback, gamepadIndex } of callbacks) {
+      for (const { callback, gamepadId, gamepadIndex } of callbacks) {
         if (gamepadIndex !== undefined && gamepadIndex !== detail.gamepad.index) {
+          continue
+        }
+        if (gamepadId !== undefined && gamepadId !== detail.gamepad.id) {
           continue
         }
         callback(detail)
@@ -66,7 +71,7 @@ export const Gamepad = {
   onButtonDown(callback: (event: GamepadButtonEvent) => void, options: GamepadCallbackOptions = {}) {
     const eventName = 'down'
     Gamepad.callbacksMap[eventName] ??= []
-    const registration = { callback, gamepadIndex: options.gamepadIndex }
+    const registration = { callback, gamepadId: options.gamepadId, gamepadIndex: options.gamepadIndex }
     Gamepad.callbacksMap[eventName].push(registration)
     const callbacks = Gamepad.callbacksMap[eventName]
     this.initialize()
@@ -78,7 +83,7 @@ export const Gamepad = {
   onButtonUp(callback: (event: GamepadButtonEvent) => void, options: GamepadCallbackOptions = {}) {
     const eventName = 'up'
     Gamepad.callbacksMap[eventName] ??= []
-    const registration = { callback, gamepadIndex: options.gamepadIndex }
+    const registration = { callback, gamepadId: options.gamepadId, gamepadIndex: options.gamepadIndex }
     Gamepad.callbacksMap[eventName].push(registration)
     const callbacks = Gamepad.callbacksMap[eventName]
     this.initialize()
@@ -90,7 +95,7 @@ export const Gamepad = {
   onPress(callback: (event: GamepadButtonEvent) => void, options: GamepadCallbackOptions = {}) {
     const eventName = 'press'
     Gamepad.callbacksMap[eventName] ??= []
-    const registration = { callback, gamepadIndex: options.gamepadIndex }
+    const registration = { callback, gamepadId: options.gamepadId, gamepadIndex: options.gamepadIndex }
     Gamepad.callbacksMap[eventName].push(registration)
     const callbacks = Gamepad.callbacksMap[eventName]
     this.initialize()

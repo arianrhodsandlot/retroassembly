@@ -201,7 +201,6 @@
   "game.rom_other": "ROM",
   "game.selectedItems": "Выбрано <1>{{count}}</1> {{items}}",
   "game.selectRoms": "Выбрать ROM",
-  "gamepad.connectAGamepad": "Подключите геймпад, чтобы назначить его игроку",
   "gamepad.player": "Игрок {{number}}",
   "gamepad.pressAnyKey": "Нажмите любую клавишу на геймпаде",
   "gamepad.resetAssignments": "Сбросить назначения",

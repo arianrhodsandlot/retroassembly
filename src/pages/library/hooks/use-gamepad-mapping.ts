@@ -27,10 +27,11 @@ const defaultGamepadMapping = {
   input_player1_y_btn: '2',
 }
 
-export function useGamepadMapping() {
+export function useGamepadMapping(gamepadId?: string) {
   const { preference } = usePreference()
-  const gamepad = usePrimaryGamepad()
-  const userGamepadMapping = gamepad?.id ? preference.input.gamepadMappings[gamepad.id] : null
+  const primaryGamepad = usePrimaryGamepad()
+  const id = gamepadId ?? primaryGamepad?.id
+  const userGamepadMapping = id ? preference.input.gamepadMappings[id] : null
   const gamepadMapping = useMemo(() => {
     const mapping = userGamepadMapping || defaultGamepadMapping
     const buttonNameMap = {

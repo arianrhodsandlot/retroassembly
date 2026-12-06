@@ -5,6 +5,7 @@ import {
   type GamepadIdentity,
   getConnectedGamepads,
   getJoypadIndexConfig,
+  getUniqueGamepads,
   resolvePlayerGamepads,
 } from '#@/pages/library/utils/gamepad.ts'
 
@@ -26,6 +27,21 @@ await describe('gamepad player assignment helpers', async () => {
     )
     assert.deepEqual(getConnectedGamepads(null), [])
     assert.deepEqual(getConnectedGamepads(undefined), [])
+  })
+
+  await it('deduplicates connected gamepads by id', () => {
+    const gamepads = [
+      null,
+      createGamepad(1),
+      createGamepad(2),
+      { ...createGamepad(3), id: 'gamepad-1' },
+      createGamepad(4, false),
+    ]
+    assert.deepEqual(
+      getUniqueGamepads(gamepads).map((gamepad) => gamepad.index),
+      [1, 2],
+    )
+    assert.deepEqual(getUniqueGamepads(null), [])
   })
 
   await it('emits no config when no gamepad is connected', () => {

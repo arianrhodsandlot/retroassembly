@@ -201,7 +201,6 @@
   "game.rom_other": "ROMs",
   "game.selectedItems": "Selected <1>{{count}}</1> {{items}}",
   "game.selectRoms": "Select ROMs",
-  "gamepad.connectAGamepad": "Connect a gamepad to assign it to a player",
   "gamepad.player": "Player {{number}}",
   "gamepad.pressAnyKey": "Press any key on your gamepad",
   "gamepad.resetAssignments": "Reset assignments",

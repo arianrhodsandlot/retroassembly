@@ -9,6 +9,17 @@ export function getConnectedGamepads<T extends GamepadIdentity>(
   return gamepads?.filter((gamepad): gamepad is T => Boolean(gamepad?.connected)) ?? []
 }
 
+export function getUniqueGamepads<T extends GamepadIdentity>(gamepads: readonly (T | null)[] | null | undefined): T[] {
+  const ids = new Set<string>()
+  return getConnectedGamepads(gamepads).filter((gamepad) => {
+    if (ids.has(gamepad.id)) {
+      return false
+    }
+    ids.add(gamepad.id)
+    return true
+  })
+}
+
 export function resolvePlayerGamepads<T extends GamepadIdentity>(
   gamepads: readonly (T | null)[] | null | undefined,
   assignments: GamepadAssignments,

@@ -201,7 +201,6 @@
   "game.rom_other": "ROM",
   "game.selectedItems": "已选择<1>{{count}}</1>个{{items}}",
   "game.selectRoms": "选择ROM",
-  "gamepad.connectAGamepad": "连接手柄以将其分配给玩家",
   "gamepad.player": "玩家 {{number}}",
   "gamepad.pressAnyKey": "按下手柄上的任意键",
   "gamepad.resetAssignments": "重置分配",

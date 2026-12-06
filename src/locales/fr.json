@@ -201,7 +201,6 @@
   "game.rom_other": "ROMs",
   "game.selectedItems": "Sélectionné <1>{{count}}</1> {{items}}",
   "game.selectRoms": "Sélectionner les ROMs",
-  "gamepad.connectAGamepad": "Connectez une manette pour l’attribuer à un joueur",
   "gamepad.player": "Joueur {{number}}",
   "gamepad.pressAnyKey": "Appuyez sur n'importe quelle touche de votre manette",
   "gamepad.resetAssignments": "Réinitialiser les attributions",

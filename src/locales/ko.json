@@ -201,7 +201,6 @@
   "game.rom_other": "ROM",
   "game.selectedItems": "선택됨 <1>{{count}}</1> {{items}}",
   "game.selectRoms": "ROM 선택",
-  "gamepad.connectAGamepad": "게임패드를 연결하여 플레이어에게 할당하세요",
   "gamepad.player": "플레이어 {{number}}",
   "gamepad.pressAnyKey": "게임패드의 아무 키나 누르세요",
   "gamepad.resetAssignments": "할당 초기화",

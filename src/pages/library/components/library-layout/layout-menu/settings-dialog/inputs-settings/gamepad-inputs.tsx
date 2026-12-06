@@ -1,11 +1,10 @@
-import { Callout, Card } from '@radix-ui/themes'
+import { Callout, Card, Tabs } from '@radix-ui/themes'
 import { clsx } from 'clsx'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ResolvedPreference } from '#@/constants/preference.ts'
 import { useGamepads } from '#@/pages/library/hooks/use-gamepads.ts'
-import { usePrimaryGamepad } from '#@/pages/library/hooks/use-player-gamepads.ts'
-import { SettingsTitle } from '../settings-title.tsx'
+import { getUniqueGamepads } from '#@/pages/library/utils/gamepad.ts'
 import { UpdateButton } from '../update-button.tsx'
 import { GamepadInput } from './gamepad-input.tsx'
 import { GamepadTitle } from './gamepad-title.tsx'
@@ -26,8 +25,10 @@ interface ButtonGroup {
 
 export function GamepadInputs() {
   const { t } = useTranslation()
-  const { connected } = useGamepads()
-  const gamepad = usePrimaryGamepad()
+  const { gamepads } = useGamepads()
+  const uniqueGamepads = getUniqueGamepads(gamepads)
+  const [selectedGamepadId, setSelectedGamepadId] = useState<string>()
+  const selectedGamepad = uniqueGamepads.find((gamepad) => gamepad.id === selectedGamepadId) ?? uniqueGamepads[0]
 
   const buttonGroups: ButtonGroup[] = [
     {
@@ -163,37 +164,49 @@ export function GamepadInputs() {
         </Callout.Text>
       </Callout.Root>
 
-      <div className='mt-2'>
-        <PlayerGamepads />
-      </div>
+      {selectedGamepad ? (
+        <div className='mt-2'>
+          <PlayerGamepads />
+        </div>
+      ) : null}
 
       <Card className='mt-4'>
-        {gamepad?.id ? (
-          <SettingsTitle>
-            <span className='icon-[mdi--google-gamepad]' />
-            <div className='flex items-baseline gap-2'>
-              <GamepadTitle id={gamepad.id} />
-            </div>
-          </SettingsTitle>
-        ) : null}
+        {selectedGamepad ? (
+          <Tabs.Root onValueChange={setSelectedGamepadId} value={selectedGamepad.id}>
+            <Tabs.List wrap='wrap'>
+              {uniqueGamepads.map((gamepad) => (
+                <Tabs.Trigger key={gamepad.id} value={gamepad.id}>
+                  <span className='flex items-center gap-2'>
+                    <span className='icon-[mdi--google-gamepad]' />
+                    <GamepadTitle id={gamepad.id} />
+                  </span>
+                </Tabs.Trigger>
+              ))}
+            </Tabs.List>
 
-        {connected ? (
-          <div className='flex flex-col gap-4 p-4'>
-            {buttonGroups.map(({ buttons, type, className }) => (
-              <div className={clsx('flex flex-col gap-4 lg:flex-row', className)} key={type}>
-                {buttons.map((button) => (
-                  <GamepadInput button={button} key={`${button.name}-${button.shortcutPart || 'mapping'}`} />
+            <Tabs.Content value={selectedGamepad.id}>
+              <div className='flex flex-col gap-4 p-4'>
+                {buttonGroups.map(({ buttons, type, className }) => (
+                  <div className={clsx('flex flex-col gap-4 lg:flex-row', className)} key={type}>
+                    {buttons.map((button) => (
+                      <GamepadInput
+                        button={button}
+                        gamepad={selectedGamepad}
+                        key={`${button.name}-${button.shortcutPart || 'mapping'}`}
+                      />
+                    ))}
+                  </div>
                 ))}
-              </div>
-            ))}
 
-            <div className='flex justify-end'>
-              <UpdateButton preference={{ input: { gamepadMappings: null } }}>
-                <span className='icon-[mdi--undo]' />
-                {t('emulator.resetToDefaults')}
-              </UpdateButton>
-            </div>
-          </div>
+                <div className='flex justify-end'>
+                  <UpdateButton preference={{ input: { gamepadMappings: { [selectedGamepad.id]: null } } }}>
+                    <span className='icon-[mdi--undo]' />
+                    {t('emulator.resetToDefaults')}
+                  </UpdateButton>
+                </div>
+              </div>
+            </Tabs.Content>
+          </Tabs.Root>
         ) : (
           <div className='flex flex-col items-center justify-center gap-2 py-10 text-center opacity-50 lg:flex-row'>
             <span className='icon-[svg-spinners--180-ring] shrink-0 text-2xl' />

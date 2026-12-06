@@ -201,7 +201,6 @@
   "game.rom_other": "ROM",
   "game.selectedItems": "選択済み<1>{{count}}</1> {{items}}",
   "game.selectRoms": "ROMを選択",
-  "gamepad.connectAGamepad": "ゲームパッドを接続してプレイヤーに割り当てます",
   "gamepad.player": "プレイヤー {{number}}",
   "gamepad.pressAnyKey": "ゲームパッドの任意のキーを押してください",
   "gamepad.resetAssignments": "割り当てをリセット",

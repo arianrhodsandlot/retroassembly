@@ -3,7 +3,6 @@ import { clsx } from 'clsx'
 import { type ReactNode, useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGamepadMapping } from '#@/pages/library/hooks/use-gamepad-mapping.ts'
-import { usePrimaryGamepad } from '#@/pages/library/hooks/use-player-gamepads.ts'
 import { usePreference } from '#@/pages/library/hooks/use-preference.ts'
 import { Gamepad } from '#@/utils/client/gamepad.ts'
 
@@ -16,17 +15,14 @@ interface GamepadInputProps {
     shortcutPart?: 'key' | 'prefix'
     text?: string
   }
+  gamepad: { id: string }
 }
 
-export function GamepadInput({ button }: Readonly<GamepadInputProps>) {
+export function GamepadInput({ button, gamepad }: Readonly<GamepadInputProps>) {
   const { t } = useTranslation()
-  const gamepad = usePrimaryGamepad()
-  if (!gamepad?.id) {
-    throw new Error('this should not happen')
-  }
   const { isLoading, update } = usePreference()
   const textField = useRef(null)
-  const gamepadMapping = useGamepadMapping()
+  const gamepadMapping = useGamepadMapping(gamepad.id)
 
   const value = getValue(gamepadMapping, button.name, button.shortcutPart)
   const options = getOptions(gamepadMapping, button)
@@ -34,22 +30,20 @@ export function GamepadInput({ button }: Readonly<GamepadInputProps>) {
   const clearable = !disabled && Boolean(value)
 
   async function handleClickClear() {
-    if (gamepad?.id) {
-      await update({
-        input: {
-          gamepadMappings: {
-            [gamepad.id]: {
-              ...getPersistentMapping(gamepadMapping),
-              [button.name]: null,
-            },
+    await update({
+      input: {
+        gamepadMappings: {
+          [gamepad.id]: {
+            ...getPersistentMapping(gamepadMapping),
+            [button.name]: null,
           },
         },
-      })
-    }
+      },
+    })
   }
 
   async function handleValueChange(value: string) {
-    if (!gamepad?.id || isLoading) {
+    if (isLoading) {
       return
     }
     await update({
@@ -65,7 +59,7 @@ export function GamepadInput({ button }: Readonly<GamepadInputProps>) {
     })
   }
 
-  const handleGamepadPress = useEffectEvent(async (event: { button: number; gamepad: { id: string } }) => {
+  const handleGamepadPress = useEffectEvent(async (event: { button: number }) => {
     if (textField.current !== document.activeElement || isLoading) {
       return
     }
@@ -77,10 +71,10 @@ export function GamepadInput({ button }: Readonly<GamepadInputProps>) {
     for (const [conflict] of conflicts) {
       newMapping[conflict] = null
     }
-    await update({ input: { gamepadMappings: { [event.gamepad.id]: newMapping } } })
+    await update({ input: { gamepadMappings: { [gamepad.id]: newMapping } } })
   })
 
-  useEffect(() => Gamepad.onPress(handleGamepadPress, { gamepadIndex: gamepad.index }), [gamepad.index])
+  useEffect(() => Gamepad.onPress(handleGamepadPress, { gamepadId: gamepad.id }), [gamepad.id])
 
   return (
     <label className='flex items-center gap-2'>

@@ -3,6 +3,7 @@ import { clsx } from 'clsx'
 import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLoaderData } from 'react-router'
+import { coreDisplayNameMap } from '#@/constants/core.ts'
 import { platformMap } from '#@/constants/platform.ts'
 import { useLaunchButton } from '#@/pages/library/atoms.ts'
 import { useEmulator } from '#@/pages/library/components/emulator-portal/hooks/use-emulator.ts'
@@ -28,7 +29,7 @@ export function GameButtons() {
   const platformName = t(platformMap[rom.platform].displayNameI18nKey)
 
   return (
-    <EmulatorSessionProvider>
+    <EmulatorSessionProvider key={rom.id ?? rom.fileName}>
       <div>
         <GameButtonsContent />
         {['psx', 'n64'].includes(rom.platform) ? (
@@ -44,7 +45,7 @@ export function GameButtons() {
 function GameButtonsContent() {
   const { rom, state } = useLoaderData()
   const { t } = useTranslation()
-  const { error, isPreparing, launch, prepare } = useEmulator()
+  const { error, isPreparing, launch, prepare, prepareWithoutAchievements, unavailableAchievements } = useEmulator()
   const [, setLaunchButton] = useLaunchButton()
   const { syncStyle } = useFocusIndicator()
   const { preference } = usePreference()
@@ -105,6 +106,11 @@ function GameButtonsContent() {
           <span className='icon-[mdi--reload]' />
           {t('common.retry')}
         </Button>
+        {prepareWithoutAchievements && (
+          <Button onClick={prepareWithoutAchievements} size='1'>
+            {t('emulator.withoutAchievements')}
+          </Button>
+        )}
       </div>
     )
   }
@@ -156,6 +162,17 @@ function GameButtonsContent() {
         <span className='flex-1 text-2xl font-semibold'>{t('emulator.start')}</span>
       </LaunchButton>
 
+      {unavailableAchievements && (
+        <p className='text-sm'>
+          RetroAchievements: {t('common.disabled')}
+          {unavailableAchievements.length > 0 && (
+            <>
+              {' '}
+              · {t('common.select')} {unavailableAchievements.map((name) => coreDisplayNameMap[name]).join(' / ')}
+            </>
+          )}
+        </p>
+      )}
       <EmulatorPortal />
     </div>
   )

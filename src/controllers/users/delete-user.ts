@@ -1,7 +1,13 @@
 import { and, asc, eq } from 'drizzle-orm'
 import { getContext } from 'hono/context-storage'
 import { HTTPException } from 'hono/http-exception'
-import { sessionTable, statusEnum, userTable } from '#@/databases/schema.ts'
+import {
+  achievementAccountTable,
+  achievementLoginLimitTable,
+  sessionTable,
+  statusEnum,
+  userTable,
+} from '#@/databases/schema.ts'
 
 export async function deleteUser(userIdToDelete: string) {
   const c = getContext()
@@ -32,6 +38,10 @@ export async function deleteUser(userIdToDelete: string) {
 
   // Soft delete user (set status to deleted)
   await db.library.update(userTable).set({ status: statusEnum.deleted }).where(eq(userTable.id, userIdToDelete))
+
+  await db.library.delete(achievementAccountTable).where(eq(achievementAccountTable.userId, userIdToDelete))
+
+  await db.library.delete(achievementLoginLimitTable).where(eq(achievementLoginLimitTable.userId, userIdToDelete))
 
   // Invalidate all sessions for this user
   await db.library

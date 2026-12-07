@@ -5,6 +5,7 @@ import { useEffect, useMemo } from 'react'
 import { useLoaderData } from 'react-router'
 import useSWRImmutable from 'swr/immutable'
 import { client } from '#@/api/client.ts'
+import { achievementHostPath, achievementPlatforms, availableAchievementCores } from '#@/constants/retroachievements.ts'
 import type { Rom } from '#@/controllers/roms/get-roms.ts'
 import {
   useEmulatorLaunched,
@@ -12,16 +13,18 @@ import {
   useLaunchButton,
   useSpatialNavigationPaused,
 } from '#@/pages/library/atoms.ts'
+import { useAchievementAccount } from '#@/pages/library/hooks/use-achievement-account.ts'
 import { useIsDemo } from '#@/pages/library/hooks/use-demo.ts'
 import { useRom } from '#@/pages/library/hooks/use-rom.ts'
 import { useRouter } from '#@/pages/library/hooks/use-router.ts'
 import { getFileUrl } from '#@/pages/library/utils/file.ts'
+import { getNativeCore } from '#@/pages/library/utils/nostalgist.ts'
 import { focus, offCancel, onCancel } from '#@/pages/library/utils/spatial-navigation.ts'
 import type { loader } from '#@/pages/routes/library-platform-rom.tsx'
 import { getCDNUrl } from '#@/utils/isomorphic/cdn.ts'
 import { getGlobalCSSVars } from '#@/utils/isomorphic/misc.ts'
 import { usePreference } from '../../../hooks/use-preference.ts'
-import { useEmulatorGamepadMapping } from '../emulator-session-provider.tsx'
+import { useEmulatorSession } from '../emulator-session-provider.tsx'
 
 type NostalgistOption = Parameters<typeof Nostalgist.prepare>[0]
 type RetroarchConfig = Partial<NostalgistOption['retroarchConfig']>
@@ -46,7 +49,7 @@ export function useEmulator() {
   const rom: Rom = useRom()
   const { state } = useLoaderData<typeof loader>()
   const { preference } = usePreference()
-  const emulatorGamepadMapping = useEmulatorGamepadMapping()
+  const { emulatorGamepadMapping, skipAchievements, setSkipAchievements } = useEmulatorSession()
   const [launched, setLaunched] = useEmulatorLaunched()
   const isDemo = useIsDemo()
   const { reload } = useRouter()
@@ -59,6 +62,11 @@ export function useEmulator() {
       getCDNUrl(`retrobrews/${{ genesis: 'md' }[rom.platform] || rom.platform}-games`, rom.fileName)
     : getFileUrl(rom.fileId) || ''
   const { core } = preference.emulator.platform[rom.platform] || {}
+
+  const { account } = useAchievementAccount()
+  const candidates = availableAchievementCores(rom.platform)
+  const achievementCore = candidates.find((candidate) => candidate === core)
+  const achievementAccount = !skipAchievements && !isDemo && achievementCore ? account : null
 
   const platformShader = preference.emulator.platform[rom.platform].shader
   const shader =
@@ -98,7 +106,38 @@ export function useEmulator() {
     error,
     isValidating,
     mutate: prepare,
-  } = useSWRImmutable(options, () => Nostalgist.prepare(options))
+  } = useSWRImmutable([options, achievementAccount?.handle, skipAchievements], async () => {
+    if (!Object.hasOwn(achievementPlatforms, core) || skipAchievements) {
+      return Nostalgist.prepare(options)
+    }
+    let nativeCore: Awaited<ReturnType<typeof getNativeCore>>
+    try {
+      nativeCore = await getNativeCore(core)
+    } catch (error) {
+      // Keep ordinary gameplay available if the custom build is unavailable.
+      if (achievementAccount) {
+        throw error
+      }
+      return Nostalgist.prepare(options)
+    }
+    const retroarchConfig = achievementAccount
+      ? {
+          ...options.retroarchConfig,
+          cheevos_custom_host: new URL(achievementHostPath, location.origin).href,
+          cheevos_enable: true,
+          cheevos_hardcore_mode_enable: false,
+          cheevos_token: achievementAccount.handle,
+          cheevos_username: achievementAccount.username,
+        }
+      : { ...options.retroarchConfig, cheevos_enable: false }
+    return Nostalgist.prepare({
+      ...options,
+      // Nostalgist clones object options and caches them by identity. The archive URL cache owns these blobs.
+      cache: { bios: true, core: false, rom: true, shader: true, sram: true, state: true },
+      core: nativeCore,
+      retroarchConfig,
+    })
+  })
 
   const isPreparing = !rom || isValidating
 
@@ -182,6 +221,9 @@ export function useEmulator() {
       focus(launchButton)
       offCancel()
       await attemptAsync(prepare)
+      if (skipAchievements) {
+        setSkipAchievements(false)
+      }
       if (reloadAfterExit) {
         await reload()
       }
@@ -228,8 +270,10 @@ export function useEmulator() {
     launch,
     launched,
     prepare,
+    prepareWithoutAchievements: achievementAccount ? () => setSkipAchievements(true) : undefined,
     setLaunched,
     start,
     toggleFullscreen,
+    unavailableAchievements: account && !isDemo && !achievementCore ? candidates : undefined,
   }
 }

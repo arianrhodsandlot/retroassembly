@@ -48,6 +48,22 @@ export const userTable = sqliteTable(
   (table) => [index('idx_users_username').on(table.username)],
 )
 
+// Separate from the link: disconnecting must not reset the connect-attempt limit.
+export const achievementLoginLimitTable = sqliteTable('achievement_login_limits', {
+  attempts: integer().notNull(),
+  userId: text().primaryKey().notNull(),
+  window: integer().notNull(),
+})
+
+export const achievementAccountTable = sqliteTable('achievement_accounts', {
+  // Credentials stay null until the first login succeeds. Reconnecting leaves an existing link intact.
+  handle: text(),
+  pendingLogin: text(),
+  token: text(),
+  userId: text().primaryKey().notNull(),
+  username: text(),
+})
+
 export const sessionTable = sqliteTable(
   'sessions',
   {

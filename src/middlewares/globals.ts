@@ -18,6 +18,7 @@ declare module 'hono' {
     currentUser: NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>
     detectedLanguage: string
     effectiveLibraryUserId: string
+    impersonating?: boolean
     i18n: typeof i18n
     language: string
     preference: ResolvedPreference
@@ -77,9 +78,11 @@ async function getTempUserOrCurrentUser(c: Context) {
       if (c.var.supabase) {
         const { data } = await c.var.supabase.auth.admin.getUserById(tempUserId)
         if (data.user) {
+          c.set('impersonating', data.user.id !== currentUser?.id)
           currentUser = { ...data.user, libraryMode: libraryModeEnum.isolated }
         }
       } else {
+        c.set('impersonating', tempUserId !== currentUser?.id)
         currentUser = { id: tempUserId, libraryMode: libraryModeEnum.isolated, username: '' }
       }
     }

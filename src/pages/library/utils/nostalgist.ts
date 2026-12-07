@@ -5,29 +5,32 @@ import { cdnHost } from '#@/utils/isomorphic/cdn.ts'
 
 const extractCache = new Map<string, ReturnType<typeof extractCore>>()
 
-function getCoreCDNUrl(core: string) {
+function getCoreCDNUrl(core: string, useCustomBuild = false) {
   const externalCores = ['a5200', 'prosystem', 'stella2014', 'mupen64plus_next']
-  const segments = externalCores.includes(core)
-    ? [
-        'npm',
-        ['retroassembly-custom-cores', '1.22.2-20260719172358'].join('@'),
-        'dist',
-        'cores',
-        `${core}_libretro.zip`,
-      ]
-    : [
-        'gh',
-        ['arianrhodsandlot/retroarch-emscripten-build', 'v1.22.2-1'].join('@'),
-        'retroarch',
-        `${core}_libretro.zip`,
-      ]
+  const segments =
+    useCustomBuild || externalCores.includes(core)
+      ? [
+          'npm',
+          ['retroassembly-custom-cores', '1.22.2-20260719172358'].join('@'),
+          'dist',
+          'cores',
+          `${core}_libretro.zip`,
+        ]
+      : [
+          'gh',
+          ['arianrhodsandlot/retroarch-emscripten-build', 'v1.22.2-1'].join('@'),
+          'retroarch',
+          `${core}_libretro.zip`,
+        ]
   const path = segments.join('/')
   return new URL(path, cdnHost)
 }
 
-async function extractCore(core: string) {
-  const url = getCoreCDNUrl(core)
+async function extractCore(core: string, url = getCoreCDNUrl(core)) {
   const response = await fetch(url)
+  if (!response.ok) {
+    throw new Error(`Failed to load core ${core} (${response.status})`)
+  }
   const blob = await response.blob()
   const zipFileReader = new BlobReader(blob)
   const zipReader = new ZipReader(zipFileReader)
@@ -56,9 +59,33 @@ async function extractCoreWithCache(core: string) {
   }
   const promise = extractCore(core)
   extractCache.set(core, promise)
-  const result = await promise
-  extractCache.delete(core)
-  return result
+  try {
+    return await promise
+  } finally {
+    extractCache.delete(core)
+  }
+}
+
+const achievementCache = new Map<string, Promise<{ js: Blob; name: string; wasm: Blob }>>()
+
+export async function getNativeCore(name: string) {
+  const href = getCoreCDNUrl(name, true)
+  const key = `${name}:${href}`
+  const cached = achievementCache.get(key)
+  if (cached) {
+    return cached
+  }
+  async function load() {
+    return { ...(await extractCore(name, href)), name }
+  }
+  const pending = load()
+  achievementCache.set(key, pending)
+  try {
+    return await pending
+  } catch (error) {
+    achievementCache.delete(key)
+    throw error
+  }
 }
 
 const style: Partial<CSSStyleDeclaration> = {

@@ -29,6 +29,7 @@ const asiaDateFormat = 'yyyy/MM/dd'
 export const dateFormats = [asiaDateFormat, dotDateFormat, euDateFormat, isoDateFormat, usDateFormat]
 
 export const dateFormatMap: Record<LocalCode, string> = {
+  ar: euDateFormat,
   cs: euDateFormat,
   de: dotDateFormat,
   en: usDateFormat,

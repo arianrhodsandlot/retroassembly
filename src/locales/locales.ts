@@ -1,4 +1,5 @@
 import { isEqual } from 'es-toolkit'
+import ar from './ar.json' with { type: 'json' }
 import cs from './cs.json' with { type: 'json' }
 import de from './de.json' with { type: 'json' }
 import en from './en.json' with { type: 'json' }
@@ -12,11 +13,12 @@ import ru from './ru.json' with { type: 'json' }
 import zhCN from './zh-CN.json' with { type: 'json' }
 import zhTW from './zh-TW.json' with { type: 'json' }
 
-export const localeCodes = ['cs', 'de', 'en', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'ru', 'zh-CN', 'zh-TW'] as const
+export const localeCodes = ['ar', 'cs', 'de', 'en', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'ru', 'zh-CN', 'zh-TW'] as const
 
 export type LocalCode = (typeof localeCodes)[number]
 
 export const locales = [
+  { code: 'ar', name: 'العربية', translation: ar },
   { code: 'cs', name: 'Čeština', translation: cs },
   { code: 'de', name: 'Deutsch', translation: de },
   { code: 'en', name: 'English', translation: en },

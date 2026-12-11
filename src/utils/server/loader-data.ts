@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm'
 import { getRuntimeKey } from 'hono/adapter'
 import { getContext } from 'hono/context-storage'
 import { getCookie } from 'hono/cookie'
@@ -5,6 +6,7 @@ import { getRunTimeEnv } from '#@/constants/env.ts'
 import { metadata } from '#@/constants/metadata.ts'
 import { cookieConsentStatusKey } from '#@/constants/misc.ts'
 import { getLaunchRecords } from '#@/controllers/launch-records/get-launch-records.ts'
+import { achievementAccountTable } from '#@/databases/schema.ts'
 import { getAuthMode } from '#@/utils/server/auth.ts'
 
 const { host: officialHost } = new URL(metadata.link)
@@ -16,6 +18,7 @@ export function getCommonLoaderData<T>(data: T = {} as T) {
   const cookieConsentStatus = getCookie(c, cookieConsentStatusKey)
   const runTimeEnv = getRunTimeEnv()
   const env = {
+    canLinkAchievements: !c.var.impersonating,
     RETROASSEMBLY_RUN_TIME_MAX_AUTO_STATES_PER_ROM: runTimeEnv.RETROASSEMBLY_RUN_TIME_MAX_AUTO_STATES_PER_ROM,
     RETROASSEMBLY_RUN_TIME_MAX_ROM_COUNT: runTimeEnv.RETROASSEMBLY_RUN_TIME_MAX_ROM_COUNT,
     RETROASSEMBLY_RUN_TIME_MAX_ROM_COUNT_2026: runTimeEnv.RETROASSEMBLY_RUN_TIME_MAX_ROM_COUNT_2026,
@@ -45,5 +48,19 @@ export function getCommonLoaderData<T>(data: T = {} as T) {
 /* Used for routes under /library and needing recently launched ROMs */
 export async function getLibraryLoaderData<T>(data: T = {} as T) {
   const { roms: recentlyLaunchedRoms } = await getLaunchRecords({ pageSize: 20 })
-  return getCommonLoaderData({ ...data, recentlyLaunchedRoms })
+  const c = getContext()
+  const common = getCommonLoaderData()
+  const [achievementAccount] =
+    common.currentUser?.id && !c.var.impersonating
+      ? await c.var.db.library
+          .select({ handle: achievementAccountTable.handle, username: achievementAccountTable.username })
+          .from(achievementAccountTable)
+          .where(eq(achievementAccountTable.userId, common.currentUser.id))
+          .limit(1)
+      : []
+  const linked =
+    achievementAccount?.handle && achievementAccount.username
+      ? { handle: achievementAccount.handle, username: achievementAccount.username }
+      : null
+  return { ...common, ...data, achievementAccount: linked, recentlyLaunchedRoms }
 }

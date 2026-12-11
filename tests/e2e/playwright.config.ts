@@ -3,6 +3,7 @@ import { attempt, once } from 'es-toolkit'
 import fs from 'fs-extra'
 import { temporaryDirectory } from 'tempy'
 
+const achievementSmoke = process.env.ACHIEVEMENT_SMOKE === '1'
 const envPort = process.env.RETROASSEMBLY_RUN_TIME_PORT || process.env.PORT
 const port = envPort ? Math.trunc(Number(envPort)) || 8000 : 8000
 const tmp = temporaryDirectory({ prefix: 'retroassembly-test-' })
@@ -26,16 +27,23 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/snapshots/{testFilePath}/{testName}/{arg}{ext}',
   use: {
     baseURL: `http://localhost:${port}/`,
-    channel: 'chrome',
+    channel: achievementSmoke ? undefined : 'chrome',
   },
   webServer: {
-    command: 'node --run=build && node --run=start',
+    command: achievementSmoke
+      ? 'node --run=build && node --import ./tests/e2e/fixtures/achievement-upstream.ts dist/server/serve.js'
+      : 'node --run=build && node --run=start',
     env: {
       RETROASSEMBLY_RUN_TIME_DATA_DIRECTORY: tmp,
       RETROASSEMBLY_RUN_TIME_SKIP_HOME: 'true',
       ...process.env,
+      ...(achievementSmoke && {
+        RETROASSEMBLY_RUN_TIME_DATA_DIRECTORY: tmp,
+        RETROASSEMBLY_RUN_TIME_STORAGE_DIRECTORY: `${tmp}/storage`,
+        RETROASSEMBLY_RUN_TIME_STORAGE_HOST: '',
+      }),
     },
-    port,
-    reuseExistingServer: true,
+    ...(achievementSmoke ? { cwd: process.cwd(), timeout: 120_000, wait: { stdout: /is running at/u } } : { port }),
+    reuseExistingServer: !achievementSmoke,
   },
 })

@@ -14,6 +14,7 @@ import { defaultLanguage, i18n } from '#@/utils/isomorphic/i18n.ts'
 
 declare module 'hono' {
   interface ContextVariableMap {
+    assetsBase: string
     authorized: boolean
     currentUser: NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>
     detectedLanguage: string

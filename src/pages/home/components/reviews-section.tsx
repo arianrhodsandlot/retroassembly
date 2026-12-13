@@ -1,7 +1,7 @@
 import { range } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 import { metadata } from '#@/constants/metadata.ts'
-import { getCDNUrl } from '#@/utils/isomorphic/cdn.ts'
+import { getAssetUrl } from '#@/utils/isomorphic/cdn.ts'
 
 interface Review {
   avatar: string
@@ -17,7 +17,7 @@ export function ReviewsSection() {
 
   const reviews: Review[] = [
     {
-      avatar: getCDNUrl('arianrhodsandlot/retroassembly-assets', 'home/review-authors/jim-gray.png'),
+      avatar: getAssetUrl('home/review-authors/jim-gray.png'),
       contentKey: 'review.jimGray',
       name: 'Jim Gray',
       role: 'Retro Collector',
@@ -25,21 +25,21 @@ export function ReviewsSection() {
       url: 'https://retrohandhelds.gg/how-to-setup-retroassembly/',
     },
     {
-      avatar: getCDNUrl('arianrhodsandlot/retroassembly-assets', 'home/review-authors/dash.png'),
+      avatar: getAssetUrl('home/review-authors/dash.png'),
       contentKey: 'review.dash',
       name: 'Dash',
       site: 'The Bryant Review',
       url: 'https://gardinerbryant.com/inside-retroassembly-a-conversation-with-its-creator/',
     },
     {
-      avatar: getCDNUrl('arianrhodsandlot/retroassembly-assets', 'home/review-authors/korben.png'),
+      avatar: getAssetUrl('home/review-authors/korben.png'),
       contentKey: 'review.korben',
       name: 'Korben',
       site: "L'actu tech & geek de Korben",
       url: 'https://korben.info/retroassembly-collection-jeux-retro-navigateur-web.html',
     },
     {
-      avatar: getCDNUrl('arianrhodsandlot/retroassembly-assets', 'home/review-authors/robert-triggs.png'),
+      avatar: getAssetUrl('home/review-authors/robert-triggs.png'),
       contentKey: 'review.robertTriggs',
       name: 'Robert Triggs',
       site: 'Android Authority',

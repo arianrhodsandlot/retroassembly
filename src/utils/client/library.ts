@@ -2,7 +2,7 @@ import { capitalize, trim } from 'es-toolkit'
 import { parse } from 'goodcodes-parser'
 import { Nostalgist } from 'nostalgist'
 import { platformMap } from '../../constants/platform.ts'
-import { getCDNUrl, libretroThumbnailsHost } from '../isomorphic/cdn.ts'
+import { getAssetUrl, getCDNUrl, libretroThumbnailsHost } from '../isomorphic/cdn.ts'
 
 type LibretroThumbnailType = 'boxart' | 'logo' | 'snap' | 'title'
 
@@ -74,27 +74,27 @@ export function getRomLibretroThumbnail(
 }
 
 export function getPlatformIcon(platform: string) {
-  return getCDNUrl('arianrhodsandlot/retroassembly-assets', `platforms/icons/${platform}.png`)
+  return getAssetUrl(`platforms/icons/${platform}.png`)
 }
 
 export function getPlatformGameIcon(platform: string) {
-  return getCDNUrl('arianrhodsandlot/retroassembly-assets', `platforms/contents/${platform}.svg`)
+  return getAssetUrl(`platforms/contents/${platform}.svg`)
 }
 
 export function getPlatformBanner(platform: string) {
-  return getCDNUrl('arianrhodsandlot/retroassembly-assets', `platforms/logos/${platform}.svg`)
+  return getAssetUrl(`platforms/logos/${platform}.svg`)
 }
 
 export function getPlatformDevicePhoto(platform: string) {
-  return getCDNUrl('arianrhodsandlot/retroassembly-assets', `platforms/photos/${platform}.png`)
+  return getAssetUrl(`platforms/photos/${platform}.png`)
 }
 
 export function getPlatformDeviceBackground(platform: string) {
-  return getCDNUrl('arianrhodsandlot/retroassembly-assets', `platforms/backgrounds/${platform}.png`)
+  return getAssetUrl(`platforms/backgrounds/${platform}.png`)
 }
 
 export function getPlatformBluredBackground(platform: string) {
-  return getCDNUrl('arianrhodsandlot/retroassembly-assets', `platforms/blured-backgrounds/${platform}.jpg`)
+  return getAssetUrl(`platforms/blured-backgrounds/${platform}.jpg`)
 }
 
 export function getRomGoodcodes(rom: { fileName?: string; rawGameMetadata?: any; name?: string; platform?: string }) {

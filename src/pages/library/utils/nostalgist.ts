@@ -1,32 +1,16 @@
 import { BlobReader, BlobWriter, ZipReader } from '@zip.js/zip.js'
 import { isBrowser } from 'es-toolkit'
 import { Nostalgist } from 'nostalgist'
-import { cdnHost } from '#@/utils/isomorphic/cdn.ts'
+import { getAssetUrl, getCoreCDNUrl } from '#@/utils/isomorphic/cdn.ts'
 
 const extractCache = new Map<string, ReturnType<typeof extractCore>>()
 
-function getCoreCDNUrl(core: string) {
-  const externalCores = ['a5200', 'prosystem', 'stella2014', 'mupen64plus_next']
-  const segments = externalCores.includes(core)
-    ? [
-        'npm',
-        ['retroassembly-custom-cores', '1.22.2-20260719172358'].join('@'),
-        'dist',
-        'cores',
-        `${core}_libretro.zip`,
-      ]
-    : [
-        'gh',
-        ['arianrhodsandlot/retroarch-emscripten-build', 'v1.22.2-1'].join('@'),
-        'retroarch',
-        `${core}_libretro.zip`,
-      ]
-  const path = segments.join('/')
-  return new URL(path, cdnHost)
+function getCoreUrl(core: string) {
+  return getAssetUrl(`cores/${core}_libretro.zip`, getCoreCDNUrl(core))
 }
 
 async function extractCore(core: string) {
-  const url = getCoreCDNUrl(core)
+  const url = getCoreUrl(core)
   const response = await fetch(url)
   const blob = await response.blob()
   const zipFileReader = new BlobReader(blob)

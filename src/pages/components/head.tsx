@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Links, Meta, useLoaderData } from 'react-router'
 import { metadata } from '#@/constants/metadata.ts'
 import type { loader } from '#@/pages/root.tsx'
-import { cdnHost, libretroThumbnailsHost } from '#@/utils/isomorphic/cdn.ts'
+import { cdnHost, getAssetsBase, libretroThumbnailsHost } from '#@/utils/isomorphic/cdn.ts'
 
 export function Head() {
   const { t } = useTranslation()
@@ -30,6 +30,8 @@ export function Head() {
       {/* metadata related */}
       <meta content={t(metadata.descriptionI18nKey)} name='description' />
       <link href={metadata.link} rel='canonical' />
+
+      {getAssetsBase() ? <meta content={getAssetsBase()} name='retroassembly-assets-base' /> : null}
 
       <link href='/assets/logo/logo-192x192.png' rel='icon' sizes='any' />
       <link href='/assets/logo/logo.svg' rel='icon' type='image/svg+xml' />

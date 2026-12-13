@@ -2,7 +2,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import { random, randomInt } from 'es-toolkit'
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { getCDNUrl } from '#@/utils/isomorphic/cdn.ts'
+import { getAssetUrl } from '#@/utils/isomorphic/cdn.ts'
 
 // Type definitions for better code organization
 interface Position {
@@ -65,7 +65,7 @@ const DEFAULT_ICONS = [
   'vb',
   'wonderswan',
   'wonderswancolor',
-].map((platform) => getCDNUrl('arianrhodsandlot/retroassembly-assets', `platforms/consoles/${platform}.svg`))
+].map((platform) => getAssetUrl(`platforms/consoles/${platform}.svg`))
 
 // Animation constants with const assertions for better type safety
 const DEFAULT_CONFIG = {

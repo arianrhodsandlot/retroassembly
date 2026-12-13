@@ -78,7 +78,6 @@ export default defineConfig(async (env) => {
       allowedHosts: true,
       hmr: { overlay: true },
       host: true,
-      open: true,
       port,
     },
   }
@@ -97,13 +96,18 @@ export default defineConfig(async (env) => {
     }
   } else {
     if (env.command === 'serve') {
-      const { storageDirectory } = getDirectories()
+      const { assetsDirectory, dataDirectory, storageDirectory } = getDirectories()
       await fs.ensureDir(storageDirectory)
       await execaNode`./src/utils/server/migration/initalization.ts`
+      const assetsUrlPath = `/${path.relative(dataDirectory, assetsDirectory).split(path.sep).join('/')}`
+      const moduleExtensionExclude = /^\.\*\\\.(?:css|js|jsx|mjs|ts|tsx)\$$/u
       const serverAdapterPlugin = devServer({
         entry: path.resolve('src', 'server', 'node-dev.ts'),
         exclude: [
-          ...defaultOptions.exclude,
+          ...defaultOptions.exclude.filter(
+            (pattern) => !(pattern instanceof RegExp && moduleExtensionExclude.test(pattern.source)),
+          ),
+          new RegExp(`^(?!${assetsUrlPath}/).*\\.(?:css|js|jsx|mjs|ts|tsx)$`, 'u'),
           /^\/src\/.+/u,
           '/.well-known/appspecific/com.chrome.devtools.json',
           /\?(?:inline|url|no-inline|raw|import(?:&(?:inline|url|no-inline|raw))*)$/u,

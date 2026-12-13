@@ -1,7 +1,7 @@
 import { encodeRFC3986URIComponent } from './misc.ts'
 
 const repositoryVersions = {
-  'arianrhodsandlot/retroassembly-assets': 'feab5bc8061c36cf9ad01c35b36ab721c3929ca3', // https://github.com/arianrhodsandlot/retroassembly-assets/commits
+  'arianrhodsandlot/retroassembly-assets': 'd5ee7dfb7de2e222a1f955f367606a851caa5163', // https://github.com/arianrhodsandlot/retroassembly-assets/commits
   'libretro/docs': '35b22b41444b7d547d7f239669332c634acb455b', // https://github.com/libretro/docs/commits
   'libretro/retroarch-assets': '2d24ef2972a709f870cc3f73853158fa2376f37d', // https://github.com/libretro/retroarch-assets/commits
   'libretro-thumbnails/Atari_-_2600': '13f3b4c2393c79f8f03850609067fe9db5da40a1', // https://github.com/libretro-thumbnails/Atari_-_2600/commits
@@ -42,6 +42,47 @@ const repositoryVersions = {
 
 export const cdnHost = 'https://cdn.jsdelivr.net/'
 export const libretroThumbnailsHost = 'https://thumbnails.libretro.com/'
+
+export const assetsRepository = 'arianrhodsandlot/retroassembly-assets'
+export const assetsVersion = repositoryVersions[assetsRepository]
+export const assetsUrlPath = '/assets/'
+export const assetsArchiveUrl = `https://codeload.github.com/${assetsRepository}/zip/${assetsVersion}`
+
+let assetsBase = ''
+
+export function getAssetsBase() {
+  return assetsBase
+}
+
+export function setAssetsBase(value: string) {
+  assetsBase = value
+}
+
+export function getAssetUrl(filePath: string, cdnUrl?: string) {
+  if (!assetsBase) {
+    return cdnUrl ?? getCDNUrl(assetsRepository, filePath)
+  }
+  return `${assetsBase}${filePath.replace(/^\/+/u, '')}?v=${assetsVersion}`
+}
+
+export function getCoreCDNUrl(core: string) {
+  const externalCores = ['a5200', 'prosystem', 'stella2014', 'mupen64plus_next']
+  const segments = externalCores.includes(core)
+    ? [
+        'npm',
+        ['retroassembly-custom-cores', '1.22.2-20260719172358'].join('@'),
+        'dist',
+        'cores',
+        `${core}_libretro.zip`,
+      ]
+    : [
+        'gh',
+        ['arianrhodsandlot/retroarch-emscripten-build', 'v1.22.2-1'].join('@'),
+        'retroarch',
+        `${core}_libretro.zip`,
+      ]
+  return new URL(segments.join('/'), cdnHost).href
+}
 
 export function getCDNUrl(repo: keyof typeof repositoryVersions, filePpath: string) {
   const [ghUser, ghRepoName] = repo.split('/')

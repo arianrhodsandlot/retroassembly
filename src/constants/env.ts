@@ -20,6 +20,7 @@ export function getRunTimeEnv() {
           node: 'false',
           workerd: `${Boolean(c?.req.url && new URL(metadata.link).origin === new URL(c.req.url).origin)}`,
         }[runtimeKey] || 'false',
+      RETROASSEMBLY_RUN_TIME_ASSETS_DIRECTORY: path.resolve('data', 'assets'),
       RETROASSEMBLY_RUN_TIME_DATA_DIRECTORY: path.resolve('data'),
       RETROASSEMBLY_RUN_TIME_MAX_AUTO_STATES_PER_ROM: '20',
       RETROASSEMBLY_RUN_TIME_MAX_ROM_COUNT: { node: '', workerd: '1000' }[runtimeKey] || '',
@@ -48,9 +49,10 @@ export function getRunTimeEnv() {
 
 export function getDirectories() {
   const runTimeEnv = getRunTimeEnv()
+  const assetsDirectory = runTimeEnv.RETROASSEMBLY_RUN_TIME_ASSETS_DIRECTORY
   const dataDirectory = runTimeEnv.RETROASSEMBLY_RUN_TIME_DATA_DIRECTORY
   const storageDirectory = runTimeEnv.RETROASSEMBLY_RUN_TIME_STORAGE_DIRECTORY
-  return { dataDirectory, storageDirectory }
+  return { assetsDirectory, dataDirectory, storageDirectory }
 }
 
 export function getDatabasePath() {

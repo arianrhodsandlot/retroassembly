@@ -2,14 +2,14 @@ import { clsx } from 'clsx'
 import { useEffect, useState } from 'react'
 import useSWRImmutable from 'swr/immutable'
 import { imageLoaded } from '#@/utils/client/image.ts'
-import { getCDNUrl } from '#@/utils/isomorphic/cdn.ts'
+import { getAssetUrl } from '#@/utils/isomorphic/cdn.ts'
 
 const images = [
-  getCDNUrl('arianrhodsandlot/retroassembly-assets', 'screenshots/desktop/library.jpg'),
-  getCDNUrl('arianrhodsandlot/retroassembly-assets', 'screenshots/desktop/games.jpg'),
-  getCDNUrl('arianrhodsandlot/retroassembly-assets', 'screenshots/desktop/platform.jpg'),
-  getCDNUrl('arianrhodsandlot/retroassembly-assets', 'screenshots/desktop/rom.jpg'),
-  getCDNUrl('arianrhodsandlot/retroassembly-assets', 'screenshots/desktop/menu.jpg'),
+  getAssetUrl('screenshots/desktop/library.jpg'),
+  getAssetUrl('screenshots/desktop/games.jpg'),
+  getAssetUrl('screenshots/desktop/platform.jpg'),
+  getAssetUrl('screenshots/desktop/rom.jpg'),
+  getAssetUrl('screenshots/desktop/menu.jpg'),
 ]
 
 const SLIDE_DURATION = 3000

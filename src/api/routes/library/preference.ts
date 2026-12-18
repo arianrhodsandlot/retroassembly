@@ -2,6 +2,7 @@ import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import type { PlatformName } from '#@/constants/platform.ts'
+import type { PreferenceSnippet } from '#@/constants/preference.ts'
 import { addBIOS } from '#@/controllers/preference/add-bios.ts'
 import { deleteBIOS } from '#@/controllers/preference/delete-bios.ts'
 import { getPreference } from '#@/controllers/preference/get-preference.ts'
@@ -19,7 +20,7 @@ export const preference = new Hono()
     zValidator('json', z.unknown()),
 
     async (c) => {
-      const preference = await c.req.json()
+      const preference = await c.req.json<PreferenceSnippet>()
       const result = await updatePreference(preference)
       return c.json(result)
     },

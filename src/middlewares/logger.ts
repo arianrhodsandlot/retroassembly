@@ -1,9 +1,9 @@
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 import { DateTime } from 'luxon'
 import { getConnInfo } from '#@/utils/server/misc.ts'
 
 export function logger() {
-  return createMiddleware(async (c, next) => {
+  return defineMiddleware(async (c, next) => {
     await next()
 
     const remoteAddr =

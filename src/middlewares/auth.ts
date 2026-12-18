@@ -1,8 +1,8 @@
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 import { defaultRedirectTo } from '#@/constants/auth.ts'
 
 export function auth() {
-  return createMiddleware(async (c, next) => {
+  return defineMiddleware(async (c, next) => {
     const { currentUser } = c.var
 
     const { origin, pathname, search } = new URL(c.req.raw.url)

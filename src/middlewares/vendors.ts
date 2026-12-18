@@ -1,4 +1,4 @@
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 import { createDrizzle } from '#@/utils/server/drizzle.ts'
 import { createStorage } from '#@/utils/server/storage.ts'
 import { createSupabase } from '#@/utils/server/supabase.ts'
@@ -12,7 +12,7 @@ declare module 'hono' {
 }
 
 export function vendors() {
-  return createMiddleware(async (c, next) => {
+  return defineMiddleware(async (c, next) => {
     c.set('db', createDrizzle())
     c.set('storage', createStorage())
     c.set('supabase', createSupabase())

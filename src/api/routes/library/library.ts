@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 import { favorites } from './favorites.ts'
 import { files } from './files.ts'
 import { launchRecords } from './launch-records.ts'
@@ -7,7 +7,7 @@ import { preference } from './preference.ts'
 import { roms } from './roms.ts'
 import { states } from './states.ts'
 
-const authMiddleware = createMiddleware(async (c, next) => {
+const authMiddleware = defineMiddleware(async (c, next) => {
   const { unauthorized } = c.var
   if (unauthorized) {
     return c.json({ message: 'Unauthorized' }, 400)

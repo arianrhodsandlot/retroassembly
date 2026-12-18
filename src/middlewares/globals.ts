@@ -2,7 +2,7 @@ import { asc, eq } from 'drizzle-orm'
 import type { Context } from 'hono'
 import { accepts } from 'hono/accepts'
 import { getCookie } from 'hono/cookie'
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 import { match } from 'path-to-regexp'
 import { getRunTimeEnv } from '#@/constants/env.ts'
 import type { ResolvedPreference } from '#@/constants/preference.ts'
@@ -89,7 +89,7 @@ async function getTempUserOrCurrentUser(c: Context) {
 }
 
 export function globals() {
-  return createMiddleware(async (c, next) => {
+  return defineMiddleware(async (c, next) => {
     const token = c.req.header('Authorization')?.replace('Bearer ', '') || getCookie(c, 'token') || ''
     c.set('token', token)
 
